@@ -1,45 +1,45 @@
 # AFW Scraping Tool
 
-Browser extension and automation tool designed for robust web scraping, data extraction, and content collection across Chrome and Firefox.
+Ekstensi browser dan alat otomatisasi yang dirancang untuk web scraping yang handal, ekstraksi data, serta pengumpulan konten di Chrome dan Firefox.
 
-## Features
-- Multi-browser support (Chrome & Firefox manifest configurations)
-- Advanced crawler & link discovery
-- Block detection & cache policy management
-- Clean text extraction & flexible exporters
-- Automated build scripts and E2E test suites
+## Fitur Utama
+- Dukungan multi-browser (Konfigurasi manifest untuk Chrome & Firefox)
+- Crawler lanjutan & penemuan tautan (*link discovery*)
+- Deteksi blokir (*block detection*) & manajemen kebijakan cache (*cache policy*)
+- Pembersihan teks (*text cleaner*) & pengekspor data yang fleksibel
+- Skrip build otomatis dan rangkaian pengujian E2E
 
-## Project Structure
-- `src/` - Core source code (background workers, content scripts, core extractors, UI popup)
-- `tests/` - End-to-end and unit tests
-- `dist/` - Built extension packages (Chrome zip & Firefox xpi)
-- `scripts/` - Build and automation scripts
+## Struktur Proyek
+- `src/` - Kode sumber utama (background worker, content script, core extractor, UI popup)
+- `tests/` - Pengujian unit dan *end-to-end* (E2E)
+- `dist/` - Paket ekstensi yang sudah di-build (`.zip` untuk Chrome & `.xpi` untuk Firefox)
+- `scripts/` - Skrip build dan otomatisasi
 
-## Steps Pemasangan (Installation)
+## Langkah Pemasangan (Installation)
 
-### 1. Clone Repository
+### 1. Kloning Repository
 ```bash
 git clone https://github.com/arifw80/afw-scraping-tool.git
 cd afw-scraping-tool
 ```
 
-### 2. Install Dependencies
+### 2. Install Dependensi
 ```bash
 npm install
 ```
 
-### 3. Build Extension
+### 3. Build Ekstensi
 ```bash
 npm run build
 ```
-File ekstensi siap digunakan akan berada di folder `dist/` (`dist/chrome` dan `dist/firefox`).
+File ekstensi yang siap digunakan akan berada di dalam folder `dist/` (`dist/chrome` dan `dist/firefox`).
 
-### 4. Load ke Browser
-- **Google Chrome / Chromium / Edge:**
-  1. Buka halaman `chrome://extensions/`
-  2. Aktifkan **Developer mode** di pojok kanan atas.
-  3. Klik **Load unpacked** dan pilih folder `dist/chrome` (atau ekstrak `dist/afw-scraping-tool-chrome.zip`).
+### 4. Memuat Ekstensi ke Browser
+- **Google Chrome / Microsoft Edge / Brave:**
+  1. Buka halaman pengaturan ekstensi di `chrome://extensions/`
+  2. Aktifkan **Developer mode** (Mode pengembang) di pojok kanan atas.
+  3. Klik **Load unpacked** (Muat yang belum dikemas) dan pilih folder `dist/chrome`.
 - **Mozilla Firefox:**
   1. Buka halaman `about:debugging#/runtime/this-firefox`
-  2. Klik **Load Temporary Add-on...**
-  3. Pilih file `manifest.json` di dalam folder `dist/firefox/` (atau file `.xpi`).
+  2. Klik **Load Temporary Add-on...** (Muat Add-on Sementara...)
+  3. Pilih file `manifest.json` di dalam folder `dist/firefox/`.
