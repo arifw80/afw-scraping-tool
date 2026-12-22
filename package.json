@@ -1,0 +1,17 @@
+{
+  "name": "afw-scraping-tool",
+  "version": "1.0.0",
+  "description": "AFW Scraping Tool - Universal Web Scraping & Crawling Extension for Chrome and Firefox",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/unit.test.mjs",
+    "test:live": "node --test tests/web-scraping-dev.live.test.mjs",
+    "test:all": "npm run test && npm run test:live && npm run test:e2e",
+    "test:e2e": "node tests/chrome-extension.e2e.mjs && node tests/chrome-scenarios.e2e.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

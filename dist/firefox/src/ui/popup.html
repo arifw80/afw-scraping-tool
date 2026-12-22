@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AFW Scraping Tool</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="afw-header">
+    <div class="afw-brand">
+      <div class="afw-logo">AFW</div>
+      <div>
+        <h1>AFW Scraping Tool</h1>
+        <p class="subtitle">Universal Chrome &amp; Firefox Scraper</p>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <div class="mode-toggle" role="group" aria-label="Selector Mode">
+        <button id="btn-mode-css" class="mode-btn active" type="button" title="Use CSS Selectors">CSS</button>
+        <button id="btn-mode-xpath" class="mode-btn" type="button" title="Use XPath Expressions">XPath</button>
+      </div>
+      <span id="status-pill" class="pill pill-idle">Ready</span>
+    </div>
+  </header>
+
+  <nav class="afw-tabs" role="tablist">
+    <button class="tab active" data-tab="scrape">Scrape</button>
+    <button class="tab" data-tab="network">Network &amp; Auth</button>
+    <button class="tab" data-tab="crawler">Crawler</button>
+    <button class="tab" data-tab="follow">Follow &amp; Parse</button>
+  </nav>
+
+  <section class="template-bar" aria-label="Templates">
+    <select id="template-select" title="Saved Templates">
+      <option value="">-- Templates (0) --</option>
+    </select>
+    <input id="template-name" type="text" placeholder="Template name..." />
+    <button id="btn-save-template" class="btn btn-xs btn-primary" title="Save current settings as template">Save</button>
+    <button id="btn-load-template" class="btn btn-xs" title="Load selected template">Load</button>
+    <button id="btn-delete-template" class="btn btn-xs btn-danger" title="Delete selected template">Del</button>
+  </section>
+
+  <main class="afw-main">
+    <!-- TAB 1: SCRAPE -->
+    <section id="tab-scrape" class="panel active">
+      <div class="field-row">
+        <input id="css-selector" type="text" placeholder="Optional CSS selector (e.g. .product, table tr)" />
+        <button id="btn-clear-selector" class="btn btn-xs" title="Clear Selector">Clear</button>
+        <button id="btn-picker" class="btn btn-secondary" title="Visual Element Picker">Pick</button>
+      </div>
+
+      <div class="toggles">
+        <label><input id="opt-clean-unicode" type="checkbox" checked /> Clean AI Obfuscation (Unicode)</label>
+        <label><input id="opt-dismiss-cookies" type="checkbox" checked /> Auto-Dismiss Cookie Popups</label>
+      </div>
+
+      <div class="btn-grid">
+        <button id="btn-scrape" class="btn btn-primary">Scrape Page</button>
+        <button id="btn-paging" class="btn btn-secondary">Auto Paginate (Next Page)</button>
+        <button id="btn-scroll" class="btn btn-secondary">Endless Scroll</button>
+        <button id="btn-load-more" class="btn btn-secondary">Click Load More</button>
+        <button id="btn-screenshot" class="btn btn-secondary">Full Screenshot</button>
+      </div>
+
+      <div class="export-bar">
+        <span id="scrape-summary" class="muted">No data scraped yet.</span>
+        <div class="export-actions">
+          <button id="btn-export-json" class="btn btn-xs" disabled>JSON</button>
+          <button id="btn-export-csv" class="btn btn-xs" disabled>CSV</button>
+          <button id="btn-export-ndjson" class="btn btn-xs" disabled>NDJSON</button>
+        </div>
+      </div>
+
+      <div id="screenshot-preview-wrap" class="hidden">
+        <div class="section-head">
+          <span>Full-Page Stitched Screenshot</span>
+          <a id="btn-download-png" class="btn btn-xs" download="afw-full-page.png">Download PNG</a>
+        </div>
+        <canvas id="screenshot-canvas"></canvas>
+      </div>
+
+      <pre id="scrape-output" class="output-box">Click "Scrape Page" to extract items, tables, hidden JSON, links, and metadata from any website.</pre>
+    </section>
+
+    <!-- TAB 2: NETWORK & AUTH -->
+    <section id="tab-network" class="panel">
+      <div class="btn-grid">
+        <button id="btn-refresh-network" class="btn btn-primary">Refresh Captures</button>
+        <button id="btn-clear-block-cookies" class="btn btn-secondary">Clear Block Cookies</button>
+        <button id="btn-dismiss-cookies" class="btn btn-secondary">Dismiss Cookie Modal</button>
+        <button id="btn-storage-merge" class="btn btn-secondary">Safe Merge Storage</button>
+      </div>
+
+      <div class="card">
+        <h3>Login / Iframe Login Helper</h3>
+        <div class="field-row">
+          <input id="login-user" type="text" placeholder="Username / Email" />
+          <input id="login-pass" type="password" placeholder="Password" />
+        </div>
+        <div class="btn-grid" style="margin-bottom: 0;">
+          <button id="btn-fill-login" class="btn btn-secondary">Fill &amp; Submit</button>
+          <button id="btn-fill-scrape" class="btn btn-primary">Fill &amp; Scrape Inside</button>
+        </div>
+      </div>
+
+      <pre id="network-output" class="output-box">Captured XHR / Fetch / GraphQL calls, Secret/CSRF tokens, and LocalStorage state will appear here.</pre>
+    </section>
+
+    <!-- TAB 3: CRAWLER -->
+    <section id="tab-crawler" class="panel">
+      <div class="field-row">
+        <input id="crawl-url" type="url" placeholder="https://example.com" />
+        <button id="btn-use-current-url" class="btn btn-xs">Current Tab</button>
+      </div>
+
+      <div class="field-row compact">
+        <label>Max Pages <input id="crawl-max-pages" type="number" min="1" max="500" value="15" /></label>
+        <label>Max Depth <input id="crawl-max-depth" type="number" min="0" max="10" value="2" /></label>
+      </div>
+
+      <div class="toggles">
+        <label><input id="crawl-robots" type="checkbox" checked /> Respect robots.txt &amp; Crawl-Delay</label>
+        <label><input id="crawl-meta" type="checkbox" checked /> Respect Meta/X-Robots-Tag</label>
+        <label><input id="crawl-dedup" type="checkbox" checked /> Content Deduplication &amp; Trap Guard</label>
+      </div>
+
+      <div class="btn-grid">
+        <button id="btn-start-crawl" class="btn btn-primary">Start Crawl</button>
+        <button id="btn-stop-crawl" class="btn btn-danger">Stop</button>
+        <button id="btn-load-sitemap" class="btn btn-secondary">Load Sitemap / .gz</button>
+        <button id="btn-export-crawl" class="btn btn-secondary" disabled>Export Crawl JSON</button>
+      </div>
+
+      <pre id="crawler-output" class="output-box">Configure crawl parameters and click "Start Crawl" to run the polite AFW crawler.</pre>
+    </section>
+
+    <!-- TAB 4: FOLLOW & PARSE (Scrapy-style) -->
+    <section id="tab-follow" class="panel">
+      <div class="field-row">
+        <input id="follow-selector" type="text" placeholder="Follow link CSS selector (e.g. .product a, article h2 a)" />
+        <button id="btn-clear-follow" class="btn btn-xs" title="Clear Follow Selector">Clear</button>
+        <button id="btn-pick-follow" class="btn btn-secondary" title="Visual Element Picker for Follow Links">Pick</button>
+      </div>
+      <div class="field-row">
+        <input id="follow-url-filter" type="text" placeholder="Optional URL filter regex/text (e.g. /product/)" />
+      </div>
+      <div class="field-row">
+        <input id="follow-next-selector" type="text" placeholder="Optional Next Page selector (e.g. a[rel=next])" />
+        <button id="btn-pick-next" class="btn btn-secondary" title="Visual Element Picker for Next Page">Pick</button>
+      </div>
+
+      <div class="field-row compact">
+        <label>Max Links <input id="follow-max-links" type="number" min="1" max="500" value="25" /></label>
+        <label>Max Pages <input id="follow-max-pages" type="number" min="1" max="50" value="5" /></label>
+      </div>
+
+      <div class="toggles">
+        <label><input id="follow-auto-next" type="checkbox" /> Auto-follow pagination (Next Page)</label>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-top: 0;">
+          <h3 style="margin: 0;">Parse Rules (<code>field: selector</code>, <code>::attr(href)</code>)</h3>
+          <div class="export-actions">
+            <button id="btn-clear-parse-rules" class="btn btn-xs" title="Clear Parse Rules">Clear</button>
+            <button id="btn-pick-parse-rule" class="btn btn-xs" title="Pick element from current page into Parse Rules">+ Pick Field</button>
+          </div>
+        </div>
+        <textarea id="follow-parse-rules" rows="4" placeholder="title: h1&#10;price: .price&#10;description: .description&#10;image: img::attr(src)"></textarea>
+      </div>
+
+      <div class="btn-grid">
+        <button id="btn-follow-parse" class="btn btn-primary">Follow &amp; Parse</button>
+        <button id="btn-stop-follow" class="btn btn-danger">Stop</button>
+      </div>
+
+      <div class="export-bar">
+        <span id="follow-summary" class="muted">No followed pages parsed yet.</span>
+        <div class="export-actions">
+          <button id="btn-follow-export-json" class="btn btn-xs" disabled>JSON</button>
+          <button id="btn-follow-export-csv" class="btn btn-xs" disabled>CSV</button>
+          <button id="btn-follow-export-ndjson" class="btn btn-xs" disabled>NDJSON</button>
+        </div>
+      </div>
+
+      <pre id="follow-output" class="output-box">Follow links from the active page (works behind login too) and parse detail fields like Scrapy response.follow().</pre>
+    </section>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
